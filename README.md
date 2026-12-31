@@ -9,7 +9,7 @@ This was worked out on one CEM70 with mainboard firmware 210605, using a Raspber
 ## Before you start
 
 - **Two of the six contacts carry 12 V, right beside a data line.** A short between them can destroy the mainboard. It's happened to another iOptron owner.
-- **Don't connect an RS-232 adapter.** The data lines are 3.3 V logic. They measure about 3.1 V when idle.
+- **Don't connect an RS-232 adapter.** RS-232 and this port are both "serial", but the voltages are nothing alike. The data lines here switch between 0 V and 3.3 V, and measure about 3.1 V when idle. RS-232 swings from a negative voltage to a positive one, usually somewhere between 5 V and 12 V each way, and that can destroy the mount's data pins. It's also inverted, so the mount wouldn't understand it even if it survived. Use a 3.3 V serial port, such as the Pi's own pins or a USB adapter sold as 3.3 V TTL. Don't use a 5 V one.
 - **Turn the mount off before plugging or unplugging anything here.**
 - **Don't trust wire colours.** Some six-way cables are reversed end to end, which swaps 12 V and ground. Check every contact with a meter.
 - **Use a real serial port, not one timed in software.** The mount acts on whatever has arrived once the line goes quiet, even if the closing `#` is missing. A message garbled by bad timing can be carried out as a different command. A software-timed port garbled about 1 message in 12. The Pi's own serial port gave 3,000 exact replies out of 3,000.
