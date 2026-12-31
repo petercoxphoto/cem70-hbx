@@ -144,8 +144,76 @@ No unpark command turned up in the firmware for this port. After a park, unpark 
 - **A slew to an altitude and azimuth ends with the mount tracking.** The published USB equivalent says it stops.
 - **A PC on the USB port can still interrupt.** A stop sent from the PC cancels a park sent through this port. If this is your safety net, make sure the PC can't talk over it.
 
+## The emulator
+
+`emulator/hbx_emulator.py` shows what a command does before you send it to a telescope. It runs the mount's own command handlers on your computer and prints the reply, what the mainboard sends to the motor boards and which settings it saves. It never opens a serial port, so it can't move anything. It also warns you about the commands that shouldn't be sent to a real mount.
+
+The firmware is iOptron's, so it isn't included here. The first run downloads it from iOptron's website and checks it's exactly the file expected. If you already have `CEM70_FW210605.bin`, point to it with `--firmware PATH`.
+
+With [uv](https://docs.astral.sh/uv/), there's nothing to install:
+
+```
+uv run emulator/hbx_emulator.py MSSZ MGAS
+```
+
+Without it, `pip install unicorn` and run the same file with `python`. Commands go in order to one emulated mount, which starts stopped, or parked with `--parked`. The colon and `#` are added for you. Put `usb:` in front to send a published USB command instead, and use `scan` to list the commands the firmware accepts.
+
+Stop, sent to this port and then over USB. Both tell the motor boards the same thing:
+
+```
+$ uv run emulator/hbx_emulator.py MSMS0 usb:Q
+:MSMS0#
+  reply:          :HRMS0#
+  to the motors:  :MRSSL0+000000000#  :MDSSL0+000000000#
+  settings saved: nothing
+usb :Q#
+  reply:          1
+  to the motors:  :MRSSL0+000000000#  :MDSSL0+000000000#
+  settings saved: nothing
+```
+
+A zero search sent to a parked mount. It replies as usual, sends nothing to the motors and is still in state 6, parked:
+
+```
+$ uv run emulator/hbx_emulator.py --parked MSSZ MGAS
+:MSSZ#
+  reply:          :HRSZ0#
+  to the motors:  nothing
+  settings saved: nothing
+:MGAS#
+  reply:          :HRAS060501#
+  to the motors:  nothing
+  settings saved: nothing
+```
+
+Tracking on, then the status, which now shows state 1:
+
+```
+$ uv run emulator/hbx_emulator.py MSTS1 MGAS
+:MSTS1#
+  reply:          :HRTS0#
+  to the motors:  :MRSTC1#
+  settings saved: nothing
+:MGAS#
+  reply:          :HRAS010501#
+  to the motors:  nothing
+  settings saved: nothing
+```
+
+### What it can't tell you
+
+- It only knows firmware 210605.
+- The motor boards, sensors and timing aren't simulated. It shows what the mainboard tells the motors, not where the telescope ends up.
+- The emulated mount has no location, clock or real position, and it assumes every slew target can be reached. Don't rely on the numbers in slew messages.
+- When a mount has to stop before it can do the next thing, you may only see the stop.
+- `scan` sends each command with no value, so it doesn't see `MSPP`, `MSPR`, `MSTE` or `MSUC`, though the firmware accepts them.
+- Some commands go wrong in the emulator, `MSRA` for one, and you get an error instead of an answer.
+- It's a guide, not proof. On the real mount, `:MSPP1#` (periodic error correction on) also started tracking, and the emulator doesn't show that.
+
+Try any new command on a real mount with someone watching and a way to cut the power.
+
 ## How the commands were found
 
-They came from reading iOptron's published firmware files and running the mount's command handler in an emulator, then trying each one on a real mount. The emulator was a guide, not proof: it missed that periodic error correction starts tracking. The connection speed matched what SkyGuider Pro owners BoulderLou and SebastianG had already reported on [Stargazers Lounge](https://stargazerslounge.com/topic/356836-is-there-a-way-to-control-the-ra-on-the-skyguider-pro-with-a-laptop/). Their work is what made this look possible.
+They came from reading iOptron's published firmware files and running the mount's command handler in an [emulator](#the-emulator), then trying each one on a real mount. The emulator was a guide, not proof: it missed that periodic error correction starts tracking. The connection speed matched what SkyGuider Pro owners BoulderLou and SebastianG had already reported on [Stargazers Lounge](https://stargazerslounge.com/topic/356836-is-there-a-way-to-control-the-ra-on-the-skyguider-pro-with-a-laptop/). Their work is what made this look possible.
 
 iOptron don't document or support any of this. You use it at your own risk.
