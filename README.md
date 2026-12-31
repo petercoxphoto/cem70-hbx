@@ -30,7 +30,7 @@ Hold the plug with its end up, the cable hanging down and the gold contacts faci
 | 5 | Ground | Nothing. Insulate it | |
 | 6 | Ground | Ground | 6 |
 
-iOptron's own drawing labels contact 3 "Bus TXD" and contact 4 "Bus RXD". Those are the opposite way round from the mount's side: the mount listens on 3 and talks on 4.
+**Don't go by the TXD and RXD labels on iOptron's own drawing.** It calls contact 3 "Bus TXD" and contact 4 "Bus RXD", which reads as if the mount talks on 3 and listens on 4. It's the other way round: the mount listens on 3 and talks on 4. I wired it by the labels first and got no reply at all.
 
 Power your device from its own supply, not from the mount. On a Pi, turn off the serial console first, or its start-up text will go to the mount.
 
@@ -135,6 +135,7 @@ No unpark command turned up in the firmware for this port. After a park, unpark 
 
 ## Things that would catch you out
 
+- **No reply to anything? Check whether the two data wires are swapped.** Turn the mount off first, then compare them with the wiring table.
 - **A reply means the command was received, not that it was carried out.** A parked mount answers a zero search or a tracking command normally and doesn't move. Always check the status afterwards.
 - **Read the stored park position before every park.** The mount can lose its settings, and a lost park position reads as all zeros. Check the meridian setting too: the default is to stop there.
 - **Status 6 can appear just before the mount has finished moving.** Give it a few seconds, then check the position.
