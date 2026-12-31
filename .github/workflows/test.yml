@@ -1,0 +1,13 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "unicorn>=2.1.4"
+      # Downloads the firmware from iOptron, as a first run would.
+      - run: python emulator/test_hbx_emulator.py -v
