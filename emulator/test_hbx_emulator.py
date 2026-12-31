@@ -5,6 +5,8 @@
 # ///
 """Check the emulator against replies a real CEM70 gave. Downloads the firmware."""
 
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,6 +27,11 @@ REAL_REPLIES = {
     ":MSSL1#": b":HRSL1#",
     ":MSGM7#": b":HRGM0#",
 }
+
+
+def run_tool(*commands):
+    arguments = [sys.executable, emulator.__file__, *commands]
+    return subprocess.run(arguments, capture_output=True, text=True)
 
 
 class EmulatorTest(unittest.TestCase):
@@ -62,6 +69,21 @@ class EmulatorTest(unittest.TestCase):
         found = emulator.scan(emulator.Mount(FIRMWARE))
         self.assertEqual(len(found), 63)
         self.assertTrue({"MGAS", "MSPK", "MSSZ"} <= set(found))
+
+    def test_dangerous_commands_are_warned_about(self):
+        for name in ("MSZP", "MSZC", "MSRA", "MSUC", "MSUH", "MSTE"):
+            with self.subTest(command=name):
+                self.assertIn("WARNING:        don't send", run_tool(name).stdout)
+
+    def test_harmless_commands_are_not_warned_about(self):
+        for command in ("MSUT0852012924", "MSSZ"):
+            with self.subTest(command=command):
+                self.assertNotIn("WARNING", run_tool(command).stdout)
+
+    def test_unprintable_reply_bytes_are_escaped(self):
+        output = run_tool("MGVE").stdout
+        self.assertIn("\\x00", output)
+        self.assertTrue(output.replace("\n", "").isprintable(), repr(output))
 
 
 if __name__ == "__main__":

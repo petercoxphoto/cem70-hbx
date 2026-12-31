@@ -74,6 +74,16 @@ WATCHED_RAM = 0x700
 # Accepted by the firmware, but `scan` sees no effect when they have no value.
 SCAN_MISSES = ("MSPP", "MSPR", "MSTE", "MSUC")
 
+# Never to be sent to a real mount, and why.
+DANGEROUS = {
+    "MSZP": "makes the current position the zero position",
+    "MSZC": "a zero position function that isn't the zero search",
+    "MSRA": "resets every setting",
+    "MSUC": "firmware update",
+    "MSUH": "firmware update",
+    "MSTE": "some kind of motor test",
+}
+
 
 class EmulatorError(Exception):
     pass
@@ -240,7 +250,7 @@ def parse(text):
 
 
 def show(messages):
-    return "  ".join(m.decode("ascii", "backslashreplace") for m in messages) or "nothing"
+    return "  ".join("".join(chr(b) if 32 <= b < 127 else f"\\x{b:02x}" for b in m) for m in messages) or "nothing"
 
 
 def main():
@@ -260,8 +270,13 @@ def main():
             print("\n".join(" ".join(found[i : i + 10]) for i in range(0, len(found), 10)))
             print(f"\n{len(found)} commands had an effect with no value after them.")
             print(f"The firmware also accepts {', '.join(SCAN_MISSES)}, which this scan can't see.")
+            print(f"Don't send these to a real mount: {', '.join(DANGEROUS)}.")
         for port, command in commands:
             print(f"{'usb ' if port == 'usb' else ''}{command}")
+            reason = DANGEROUS.get(command[1:5]) if port == "hbx" else None
+            if reason:
+                # Flushed so that it comes before any error.
+                print(f"  WARNING:        don't send this to a real mount: {reason}", flush=True)
             result = mount.send(command, port)
             saved = [f"#{number} = {value}" for number, value in result.saved]
             print(f"  reply:          {show(result.replies)}")

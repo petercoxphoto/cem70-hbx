@@ -146,7 +146,7 @@ No unpark command turned up in the firmware for this port. After a park, unpark 
 
 ## The emulator
 
-`emulator/hbx_emulator.py` shows what a command does before you send it to a telescope. It runs the mount's own command handlers on your computer and prints the reply, what the mainboard sends to the motor boards and which settings it saves. It never opens a serial port, so it can't move anything.
+`emulator/hbx_emulator.py` shows what a command does before you send it to a telescope. It runs the mount's own command handlers on your computer and prints the reply, what the mainboard sends to the motor boards and which settings it saves. It never opens a serial port, so it can't move anything. It also warns you about the commands that shouldn't be sent to a real mount.
 
 The firmware is iOptron's, so it isn't included here. The first run downloads it from iOptron's website and checks it's exactly the file expected. If you already have `CEM70_FW210605.bin`, point to it with `--firmware PATH`.
 
