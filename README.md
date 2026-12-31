@@ -143,7 +143,8 @@ The status digits, in order:
 - **A reply means the command was received, not that it was carried out.** A parked mount answers a zero search or a tracking command normally and doesn't move. Always check the status afterwards.
 - **Read the stored park position before every park.** The mount can lose its settings, and a lost park position reads as all zeros. Check the meridian setting too: the default is to stop there.
 - **Status 6 can appear just before the mount has finished moving.** Give it a few seconds, then check the position.
-- **After a stop, wait for the status to settle at 0 before sending the next move.**
+- **After a stop, wait until the position has stopped changing before you send anything else.** The status goes to 0 while the axes are still slowing down. A park sent in that moment makes the mount think it has arrived: it reports parked wherever it happens to be, and then ignores every move until you unpark it over USB or turn it off and on.
+- **Never trust status 6 on its own.** Check that the position matches the stored park position too.
 - **The clock is lost when the power goes.** Set it before you slew to an RA and Dec.
 - **A slew to an altitude and azimuth ends with the mount tracking.** The published USB equivalent says it stops.
 - **A PC on the USB port can still interrupt.** A stop sent from the PC cancels a park sent through this port. If this is your safety net, make sure the PC can't talk over it.
