@@ -2,7 +2,7 @@
 
 *By Peter Cox*
 
-The CEM70's hand controller port (HBX) can do nearly everything the USB port can: read the mount's status and position, change its settings, slew, track, sync, search for zero, park and stop. No PC is involved, and there's nothing to modify inside the mount. That gives an observatory a second way to park a telescope if the imaging PC dies.
+The CEM70's hand controller port (HBX) can do most of what the USB port can, apart from unparking and guiding: read the mount's status and position, change its settings, slew, track, sync, search for zero, park and stop. No PC is involved, and there's nothing to modify inside the mount. That gives an observatory a second way to park a telescope if the imaging PC dies.
 
 This was worked out on one CEM70 with mainboard firmware 210605, using a Raspberry Pi in place of the hand controller. Unless a table says otherwise, every command here has been run on that mount and its effect checked. Other iOptron mounts may differ, so measure yours before you connect anything.
 
@@ -131,7 +131,11 @@ The status digits, in order:
 | `:MGMM#` + 2 digits, `:MGWA#`, `:MGWB#`, `:MGWC#`, `:MGWI#`, `:MGWS#` | Safe to read, and they do reply. The first looks like stored sync data and the rest Wi-Fi details, but all but the last were empty on this mount |
 | `:MSCR#`, `:MSGF#`, `:MSVE#`, `:MSIF#` | They reply, with no visible effect. The last two seem to tell the mount which hand controller is attached |
 
-No unpark command turned up in the firmware for this port. After a park, unpark over USB or turn the mount off and on.
+### What this port can't do
+
+**Unpark.** There's no command for it. After a park, unpark over USB or turn the mount off and on. The way round it is not to use the park command: set the park position as an altitude and azimuth target, slew there with `:MSSL1#`, then stop tracking with `:MSTS0#`. The mount stops about 0.1 degrees from the park position and isn't locked, so it'll move again without an unpark.
+
+**Guide properly.** There's no timed guide pulse like `:ZS#` on USB. You can start a nudge at speed 1 and stop it yourself, but however quickly you stop it, the mount moves about 1.2 arcseconds. That's too coarse for the small corrections most guiding needs.
 
 ## Things that would catch you out
 
